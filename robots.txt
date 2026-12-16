@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ovenws.com/sitemap.xml
