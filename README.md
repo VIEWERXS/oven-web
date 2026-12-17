@@ -19,3 +19,6 @@ https://www.ionos.com/help/domains/configuring-your-ip-address/changing-a-domain
 https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification
 https://developers.google.com/terms/api-services-user-data-policy
 https://developers.google.com/youtube/terms/developer-policies
+
+## Web 1.2 — Sharing
+Vista previa de música compartida y Android App Links. Mantiene 1.1 ReleasePanel. Ver `SHARING-SETUP.md`; requiere migración SQL y generar asociación con la firma real.

@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.wolfstudios.oven.app",
+      "sha256_cert_fingerprints": [
+        "BA:D2:F6:5D:AE:02:03:18:44:59:40:E7:EF:20:FC:9A:52:A0:04:10:D7:40:96:89:0F:BC:E6:D2:E4:CC:31:38"
+      ]
+    }
+  }
+]
