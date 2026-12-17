@@ -1,3 +1,6 @@
+# OVEN Web 1.3 — Domain Auth
+Nuevo /auth/ para iniciar sesión y registrar o recuperar cuentas desde OVEN 110.10. El retorno usa una sesión cifrada con RSA-OAEP / AES-GCM, estado aleatorio y confirmación en la aplicación. Añade https://ovenws.com/auth/ en Supabase Auth > URL Configuration > Redirect URLs. Conserva .well-known/assetlinks.json firmado de la web 1.2. No se necesita un SQL nuevo. Pruebas: node tests/auth-11010.cjs y node tests/sharing-web.cjs.
+
 # OVEN Web 1.0 · 16 diciembre 2026
 Sitio estático, sin dependencias, logo original extraído del respaldo 110.8.4. Ilustración del reproductor creada con HTML/CSS, no una captura real. No incluye APK ni credenciales. Se propone un repositorio público separado `oven-web` para no exponer el código de Android ni alterar los repositorios actuales.
 

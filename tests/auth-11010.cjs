@@ -1,0 +1,21 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),{webcrypto}=require('crypto');
+(async()=>{
+const pair=await webcrypto.subtle.generateKey({name:'RSA-OAEP',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['encrypt','decrypt']);
+const pk=Buffer.from(await webcrypto.subtle.exportKey('spki',pair.publicKey)).toString('base64url'),state=Buffer.from(webcrypto.getRandomValues(new Uint8Array(32))).toString('base64url');
+const els=new Map(),el=id=>{if(!els.has(id))els.set(id,{hidden:false,value:'',addEventListener(){},remove(){this.removed=true}});return els.get(id)};
+const ctx=vm.createContext({URL_BASE:'https://test.invalid',PUBLIC_KEY:'public',PACKAGE:'com.wolfstudios.oven.app',document:{getElementById:el,querySelectorAll:()=>[]},location:{hash:'#state='+state+'&pk='+pk,search:'?mode=login',pathname:'/auth/'},history:{replaceState(){}},URLSearchParams,TextEncoder,Uint8Array,crypto:webcrypto,btoa,atob,encodeURIComponent,Error});
+const source=fs.readFileSync('assets/auth.js','utf8').replace(/^import.*\n/,'');
+vm.runInContext(source+'\nthis.handoff=handoff;',ctx);
+await ctx.handoff({access_token:'raw-access-secret',refresh_token:'raw-refresh-secret'});
+const href=el('return').href;assert(!href.includes('raw-access-secret')&&!href.includes('raw-refresh-secret'));
+const params=new URLSearchParams(href.split('?')[1].split('#')[0]);assert.equal(params.get('state'),state);
+const raw=await webcrypto.subtle.decrypt({name:'RSA-OAEP'},pair.privateKey,Buffer.from(params.get('key'),'base64url'));
+const aes=await webcrypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+const data=Buffer.from(params.get('data'),'base64url'),iv=Buffer.from(params.get('iv'),'base64url');
+const decrypted=await webcrypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:Buffer.from(state)},aes,data);
+assert.deepEqual(JSON.parse(Buffer.from(decrypted).toString()),{access_token:'raw-access-secret',refresh_token:'raw-refresh-secret'});
+await assert.rejects(webcrypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:Buffer.from('wrong-state')},aes,data));
+data[0]^=1;await assert.rejects(webcrypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:Buffer.from(state)},aes,data));
+assert(el('form').removed);assert(el('alternative').href.startsWith('https://ovenws.com/auth/complete/#'));
+console.log('Browser auth PASS: RSA-OAEP/AES-GCM encrypted return, state binding, tamper rejection, no plaintext token in link.');
+})().catch(e=>{console.error(e);process.exitCode=1});
